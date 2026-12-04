@@ -1,17 +1,15 @@
 {
-  "name": "Scooter Operations - Rekap Keterlambatan",
-  "short_name": "Scooter Ops",
-  "description": "Rekap Keterlambatan, Denda, dan Absensi Kamera 3 Shift",
+  "name": "Absensi Kehadiran Ringan",
+  "short_name": "Absensi",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f1f5f9",
-  "theme_color": "#0f172a",
+  "theme_color": "#0f3d91",
   "icons": [
     {
       "src": "icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }
