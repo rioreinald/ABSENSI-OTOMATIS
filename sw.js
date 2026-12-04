@@ -1,4 +1,4 @@
-const CACHE_NAME = 'laporan-telat-v1';
+const CACHE_NAME = 'absen-kamera-v2';
 const ASSETS = [
   './',
   './index.html',

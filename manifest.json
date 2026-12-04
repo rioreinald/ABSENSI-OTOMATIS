@@ -1,7 +1,7 @@
 {
-  "name": "Laporan Keterlambatan 3 Shift",
-  "short_name": "Laporan Telat",
-  "description": "Aplikasi pencatatan dan laporan keterlambatan karyawan 3 shift",
+  "name": "Absensi Kamera & Laporan Telat 3 Shift",
+  "short_name": "Absen Kamera",
+  "description": "Aplikasi absensi kamera watermark tanggal, map GPS, dan laporan keterlambatan 3 shift",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f3f4f6",
