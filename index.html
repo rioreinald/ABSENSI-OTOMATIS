@@ -58,6 +58,9 @@
     .btn-amber { background: #d97706; }
     .btn-blue { background: #2563eb; }
     .btn-gray { background: #64748b; margin-top: 6px; }
+    .btn-danger { background: #dc2626; margin-top: 8px; }
+    .btn-danger:hover { background: #b91c1c; }
+    .reset-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #cbd5e1; }
 
     /* Admin Sub-tabs */
     .admin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; background: #f1f5f9; padding: 4px; border-radius: 10px; }
@@ -241,6 +244,15 @@
       <input type="text" id="ketInput" placeholder="Keterangan / Alasan">
       <button class="btn-primary btn-green" onclick="simpanAdmin()">Simpan Riwayat</button>
       <button id="btnBatalEdit" class="btn-primary btn-gray hidden" onclick="resetFormAdmin()">Batal Edit</button>
+
+      <div class="reset-box">
+        <label class="mini-label">Reset Bulanan Riwayat Absen (Hanya Hapus Riwayat Absen)</label>
+        <p class="section-note" style="margin:0 0 8px;">Menghapus data riwayat di tabel <code>laporan_telat</code> pada bulan yang dipilih. Data master karyawan & pengaturan jam 3 shift tidak dihapus.</p>
+        <div class="form-grid" style="margin-bottom:6px;">
+          <input type="month" id="bulanResetRiwayat">
+          <button type="button" class="btn-primary btn-danger" style="margin-top:0;" onclick="resetRiwayatBulanan()">🗑️ Reset Riwayat Bulan Ini</button>
+        </div>
+      </div>
     </div>
 
     <!-- SUB-PANEL 2: TAMBAH & HAPUS KARYAWAN -->
@@ -553,7 +565,12 @@
   // Set subjudul bulan & tahun berjalan
   const blnTahun = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
   document.getElementById('subPeriode').textContent = `Rekap Keterlambatan & Denda • ${blnTahun}`;
-  document.getElementById('tglInput').valueAsDate = new Date();
+  const skrgInit = new Date();
+  document.getElementById('tglInput').valueAsDate = skrgInit;
+  const bulanResetEl = document.getElementById('bulanResetRiwayat');
+  if (bulanResetEl) {
+    bulanResetEl.value = `${skrgInit.getFullYear()}-${String(skrgInit.getMonth() + 1).padStart(2, '0')}`;
+  }
 
   let isAdmin = false;
   let semuaData = [];
@@ -1361,6 +1378,51 @@
     if (error) return alert('Gagal menyimpan (Pastikan login Admin): ' + error.message);
     resetFormAdmin();
     muatData();
+  }
+
+  async function resetRiwayatBulanan() {
+    if (!isAdmin) return alert('Hanya Admin yang dapat melakukan reset bulanan riwayat absen!');
+    const bulanVal = document.getElementById('bulanResetRiwayat').value;
+    if (!bulanVal || !/^\d{4}-\d{2}$/.test(bulanVal)) {
+      return alert('Pilih bulan (YYYY-MM) terlebih dahulu!');
+    }
+
+    const [thnStr, blnStr] = bulanVal.split('-').map(Number);
+    const awalBulan = `${thnStr}-${String(blnStr).padStart(2, '0')}-01`;
+    const akhirTglObj = new Date(thnStr, blnStr, 0);
+    const akhirBulan = `${thnStr}-${String(blnStr).padStart(2, '0')}-${String(akhirTglObj.getDate()).padStart(2, '0')}`;
+
+    const targetLogs = semuaData.filter(d => {
+      const tgl = String(d.tanggal || '');
+      return tgl >= awalBulan && tgl <= akhirBulan;
+    });
+
+    const labelBulan = new Date(thnStr, blnStr - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    const konfirmasi1 = confirm(
+      `RESET BULANAN RIWAYAT ABSEN (${labelBulan})\n\n` +
+      `Akan menghapus ${targetLogs.length} catatan riwayat absen pada periode ${awalBulan} s/d ${akhirBulan}.\n` +
+      `Data karyawan dan pengaturan 3 shift TIDAK akan dihapus.\n\nLanjutkan?`
+    );
+    if (!konfirmasi1) return;
+
+    const konfirmasi2 = confirm(
+      `Konfirmasi terakhir: Hapus permanen seluruh riwayat absen bulan ${labelBulan}?`
+    );
+    if (!konfirmasi2) return;
+
+    const { error } = await db
+      .from('laporan_telat')
+      .delete()
+      .gte('tanggal', awalBulan)
+      .lte('tanggal', akhirBulan);
+
+    if (error) {
+      return alert('Gagal mereset riwayat bulanan: ' + error.message);
+    }
+
+    resetFormAdmin();
+    await muatData();
+    alert(`Riwayat absen bulan ${labelBulan} berhasil direset!`);
   }
 
   async function hapusData(id) {

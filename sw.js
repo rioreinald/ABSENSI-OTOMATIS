@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scooter-ops-v7';
+const CACHE_NAME = 'scooter-ops-v8';
 const ASSETS = [
   './',
   './index.html',
