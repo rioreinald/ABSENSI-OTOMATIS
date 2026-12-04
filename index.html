@@ -9,13 +9,15 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon.svg">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #f1f5f9; margin: 0; padding: 0 0 40px 0; color: #0f172a; }
-    
+    body { background: #f1f5f9; margin: 0; padding: 0 0 48px 0; color: #0f172a; }
+
     /* Top Navbar Dark Slate */
     .topbar { background: #0f172a; color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-    .topbar-inner { max-width: 600px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .topbar-inner { max-width: 640px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon { width: 34px; height: 34px; background: #f59e0b; color: #0f172a; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; flex-shrink: 0; }
     .brand-title { font-size: 15px; font-weight: 700; margin: 0; line-height: 1.2; }
@@ -25,8 +27,9 @@
     .btn-top:hover { background: #334155; }
     .btn-top-amber { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
     .btn-top-red { background: #dc2626; color: white; border-color: #dc2626; }
+    .btn-top-emerald { background: #059669; color: white; border-color: #059669; }
 
-    .container { max-width: 600px; margin: 16px auto 0; padding: 0 14px; }
+    .container { max-width: 640px; margin: 16px auto 0; padding: 0 14px; }
     .hidden { display: none !important; }
 
     /* 4 Stat Cards (2x2 Grid) */
@@ -39,22 +42,38 @@
     .val-dark { color: #0f172a; }
     .val-blue { color: #2563eb; }
 
-    /* Panel Umum (Kamera / Login / Admin) */
+    /* Panel Umum */
     .panel-card { background: #ffffff; padding: 16px; border-radius: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.07); border: 1px solid #e2e8f0; margin-bottom: 16px; }
-    .panel-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+    .panel-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .section-note { font-size: 11px; color: #64748b; margin: -6px 0 12px; line-height: 1.4; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; background: #fff; color: #0f172a; }
     input:focus, select:focus { outline: none; border-color: #2563eb; }
-    .btn-primary { width: 100%; padding: 12px; background: #0f172a; color: white; border: none; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
+    label.mini-label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+
+    .btn-primary { width: 100%; padding: 12px; background: #0f172a; color: white; border: none; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 8px; }
     .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-green { background: #059669; }
     .btn-amber { background: #d97706; }
+    .btn-blue { background: #2563eb; }
     .btn-gray { background: #64748b; margin-top: 6px; }
+
+    /* Admin Sub-tabs */
+    .admin-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; background: #f1f5f9; padding: 4px; border-radius: 10px; }
+    .admin-tab-btn { border: none; background: transparent; padding: 8px 6px; border-radius: 8px; font-size: 11px; font-weight: 700; color: #475569; cursor: pointer; }
+    .admin-tab-btn.active { background: #0f172a; color: #ffffff; }
+
+    .shift-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .shift-title { font-size: 12px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+
+    .emp-manage-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 6px; font-size: 12px; }
+    .btn-sm-danger { background: #fee2e2; color: #dc2626; border: none; border-radius: 7px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
     /* Kamera Box */
     .camera-box { position: relative; width: 100%; background: #0f172a; border-radius: 10px; overflow: hidden; margin: 10px 0; text-align: center; }
     video, #previewFoto { width: 100%; max-height: 340px; object-fit: cover; display: block; }
-    .gps-bar { font-size: 11px; padding: 8px 10px; border-radius: 8px; background: #eff6ff; color: #1e40af; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .gps-bar { font-size: 11px; padding: 8px 10px; border-radius: 8px; background: #eff6ff; color: #1e40af; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     /* Top 5 Leaderboard Card */
     .top5-card { background: #ffffff; padding: 16px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin-bottom: 16px; }
@@ -78,16 +97,25 @@
     .filter-card { background: #ffffff; padding: 12px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin-bottom: 16px; }
     .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 
+    /* Cetak / Export Box */
+    .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-export { padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-export:hover { background: #e2e8f0; }
+    .btn-export-dark { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .btn-export-dark:hover { background: #1e293b; }
+    .btn-export-green { background: #059669; color: #ffffff; border-color: #059669; }
+    .btn-export-green:hover { background: #047857; }
+
     /* Dark Header Table (Rekap Karyawan) */
-    .rekap-wrap { background: #ffffff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin-bottom: 16px; }
+    .rekap-wrap { background: #ffffff; border-radius: 14px; overflow-x: auto; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin-bottom: 16px; }
     table { width: 100%; border-collapse: collapse; }
     .rekap-table th { background: #0f172a; color: #f8fafc; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 12px 10px; text-align: left; letter-spacing: 0.3px; }
     .rekap-table th.center, .rekap-table td.center { text-align: center; }
     .rekap-table th.right, .rekap-table td.right { text-align: right; }
-    .rekap-table td { padding: 13px 10px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+    .rekap-table td { padding: 12px 10px; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
     .emp-name { font-weight: 700; color: #0f172a; text-transform: uppercase; }
-    
-    /* Divisi & Shift Badges */
+
+    /* Divisi & Freq Badges */
     .badge-div { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; text-transform: uppercase; display: inline-block; }
     .div-bar { background: #fef3c7; color: #b45309; }
     .div-kitchen { background: #dbeafe; color: #1d4ed8; }
@@ -103,10 +131,21 @@
     .btn-edit { background: #fef3c7; color: #b45309; }
     .btn-hapus { background: #fee2e2; color: #dc2626; }
 
-    /* Modal Foto */
-    .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 999; padding: 16px; }
-    .modal img { max-width: 100%; max-height: 80vh; border-radius: 10px; }
-    .modal button { margin-top: 12px; padding: 10px 24px; background: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    /* Modal Foto & Modal Laporan Cetak PNG */
+    .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 999; padding: 16px; overflow-y: auto; }
+    .modal img.foto-besar { max-width: 100%; max-height: 75vh; border-radius: 10px; }
+    .modal-box { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: #ffffff; border-radius: 14px; padding: 16px; color: #0f172a; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+    /* Area Cetak Gambar Portrait Kompak */
+    .printable-sheet { width: 520px; max-width: 100%; background: #ffffff; color: #0f172a; padding: 18px; border: 1px solid #cbd5e1; border-radius: 12px; }
+    .print-header { border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px; }
+    .print-title { font-size: 16px; font-weight: 800; margin: 0; text-transform: uppercase; }
+    .print-meta { font-size: 11px; color: #475569; margin-top: 4px; }
+    .print-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+    .print-table th { background: #0f172a; color: #ffffff; padding: 7px 8px; text-align: left; }
+    .print-table td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; }
+    .print-summary { margin-top: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -124,7 +163,7 @@
     <div class="top-actions">
       <button id="btnInstallApp" class="btn-top btn-top-amber hidden" onclick="installApp()">Install App</button>
       <button class="btn-top btn-top-amber" onclick="togglePanel('absenBox')">+ Absen Kamera</button>
-      <button class="btn-top" onclick="muatData()">↻ Muat Ulang</button>
+      <button class="btn-top" onclick="muatUlangSemua()">↻ Muat Ulang</button>
       <button id="btnBukaLogin" class="btn-top" onclick="togglePanel('loginBox')">Admin</button>
       <button id="btnLogout" class="btn-top btn-top-red hidden" onclick="logoutAdmin()">Logout</button>
     </div>
@@ -151,17 +190,13 @@
     </div>
     <div class="gps-bar">
       <span id="gpsText">Mendeteksi lokasi GPS...</span>
-      <button type="button" onclick="ambilLokasi()" style="border:none; background:#2563eb; color:white; border-radius:5px; padding:3px 8px; font-size:10px; cursor:pointer;">Refresh GPS</button>
+      <button type="button" onclick="ambilLokasi()" style="border:none; background:#2563eb; color:white; border-radius:5px; padding:4px 8px; font-size:10px; cursor:pointer; flex-shrink:0;">Refresh GPS</button>
     </div>
     <div class="form-grid">
       <select id="absenNama">
         <option value="">-- Pilih Nama Karyawan --</option>
       </select>
-      <select id="absenShift">
-        <option value="Shift 1">Shift 1 (07:00)</option>
-        <option value="Shift 2">Shift 2 (15:00)</option>
-        <option value="Shift 3">Shift 3 (23:00)</option>
-      </select>
+      <select id="absenShift"></select>
     </div>
     <input type="text" id="absenKet" placeholder="Keterangan (opsional)">
     <div class="camera-box">
@@ -176,26 +211,74 @@
     <button id="btnKirimAbsen" class="btn-primary btn-green" onclick="kirimAbsenKamera()" disabled>Simpan & Sinkronkan Absen</button>
   </div>
 
-  <!-- PANEL EDIT / INPUT MANUAL KHUSUS ADMIN -->
+  <!-- PANEL KEKUATAN ADMIN (RIWAYAT, KARYAWAN & 3 SHIFT) -->
   <div id="adminPanel" class="panel-card hidden">
-    <div class="panel-title"><span id="adminFormTitle">Input / Edit Data (Khusus Admin)</span></div>
-    <input type="hidden" id="editId">
-    <div class="form-grid">
-      <input type="date" id="tglInput">
-      <select id="shiftInput">
-        <option value="Shift 1">Shift 1</option>
-        <option value="Shift 2">Shift 2</option>
-        <option value="Shift 3">Shift 3</option>
-      </select>
+    <div class="panel-title">
+      <span>⚡ Kekuatan Admin</span>
+      <span style="font-size:11px; color:#059669; font-weight:700;">Mode Admin Aktif</span>
     </div>
-    <div class="form-grid">
-      <input type="text" id="namaInput" list="listNamaAdmin" placeholder="Nama Karyawan">
-      <datalist id="listNamaAdmin"></datalist>
-      <input type="number" id="menitInput" placeholder="Menit Telat" min="0">
+
+    <div class="admin-tabs">
+      <button type="button" id="tabRiwayat" class="admin-tab-btn active" onclick="gantiTabAdmin('riwayat')">Edit/Input Riwayat</button>
+      <button type="button" id="tabKaryawan" class="admin-tab-btn" onclick="gantiTabAdmin('karyawan')">Tambah/Hapus Staff</button>
+      <button type="button" id="tabShift" class="admin-tab-btn" onclick="gantiTabAdmin('shift')">Jam Masuk 3 Shift</button>
     </div>
-    <input type="text" id="ketInput" placeholder="Keterangan / Alasan">
-    <button class="btn-primary btn-green" onclick="simpanAdmin()">Simpan Data</button>
-    <button id="btnBatalEdit" class="btn-primary btn-gray hidden" onclick="resetFormAdmin()">Batal Edit</button>
+
+    <!-- SUB-PANEL 1: INPUT / EDIT RIWAYAT -->
+    <div id="adminSubRiwayat">
+      <div class="panel-title" style="font-size:13px; margin-bottom:8px;"><span id="adminFormTitle">Input / Edit Catatan Riwayat</span></div>
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <input type="date" id="tglInput">
+        <select id="shiftInput"></select>
+      </div>
+      <div class="form-grid">
+        <input type="text" id="namaInput" list="listNamaAdmin" placeholder="Nama Karyawan">
+        <datalist id="listNamaAdmin"></datalist>
+        <input type="number" id="menitInput" placeholder="Menit Telat" min="0">
+      </div>
+      <input type="text" id="ketInput" placeholder="Keterangan / Alasan">
+      <button class="btn-primary btn-green" onclick="simpanAdmin()">Simpan Riwayat</button>
+      <button id="btnBatalEdit" class="btn-primary btn-gray hidden" onclick="resetFormAdmin()">Batal Edit</button>
+    </div>
+
+    <!-- SUB-PANEL 2: TAMBAH & HAPUS KARYAWAN -->
+    <div id="adminSubKaryawan" class="hidden">
+      <p class="section-note">Tambah karyawan baru atau hapus karyawan dari daftar aktif. Tersinkronisasi ke Supabase & cache lokal.</p>
+      <div class="form-grid">
+        <input type="text" id="namaKaryawanBaru" placeholder="Nama Karyawan Baru">
+        <select id="divisiKaryawanBaru">
+          <option value="BAR">BAR</option>
+          <option value="KITCHEN">KITCHEN</option>
+          <option value="OPERATIONAL">OPERATIONAL</option>
+        </select>
+      </div>
+      <button type="button" class="btn-primary btn-blue" style="margin-top:0;" onclick="tambahKaryawan()">+ Tambah Karyawan</button>
+      <div id="daftarKelolaKaryawan" style="margin-top:12px; max-height:240px; overflow-y:auto;"></div>
+    </div>
+
+    <!-- SUB-PANEL 3: ATUR JAM MASUK 3 SHIFT -->
+    <div id="adminSubShift" class="hidden">
+      <p class="section-note">Atur jam masuk standar untuk Shift 1, Shift 2, dan Shift 3. Tersinkronisasi ke Supabase & otomatis dipakai saat hitung menit telat.</p>
+      <div class="form-grid-3">
+        <div class="shift-box">
+          <div class="shift-title">Shift 1</div>
+          <label class="mini-label">Jam Masuk</label>
+          <input type="time" id="jamShift1" value="07:00">
+        </div>
+        <div class="shift-box">
+          <div class="shift-title">Shift 2</div>
+          <label class="mini-label">Jam Masuk</label>
+          <input type="time" id="jamShift2" value="15:00">
+        </div>
+        <div class="shift-box">
+          <div class="shift-title">Shift 3</div>
+          <label class="mini-label">Jam Masuk</label>
+          <input type="time" id="jamShift3" value="23:00">
+        </div>
+      </div>
+      <button type="button" class="btn-primary btn-green" onclick="simpanPengaturanShift()">Simpan Jam Masuk 3 Shift</button>
+    </div>
   </div>
 
   <!-- 4 KARTU RINGKASAN UTAMA -->
@@ -245,8 +328,33 @@
       </select>
       <select id="filterStatus" onchange="renderDashboard()">
         <option value="PERNAH">Pernah Telat</option>
-        <option value="SEMUA">Semua (20 Orang)</option>
+        <option value="SEMUA">Semua Karyawan</option>
       </select>
+    </div>
+  </div>
+
+  <!-- PANEL CETAK TABEL LAPORAN (INDIVIDUAL & REKAP -> GAMBAR PNG & EXCEL) -->
+  <div class="panel-card">
+    <div class="panel-title">
+      <span>🖨️ Cetak Laporan Individual & Rekap</span>
+      <span style="font-size:11px; color:#64748b;">PNG & Excel (.xlsx)</span>
+    </div>
+    <div class="form-grid">
+      <div>
+        <label class="mini-label">Pilih Karyawan (Laporan Individual)</label>
+        <select id="pilihKaryawanCetak"></select>
+      </div>
+      <div>
+        <label class="mini-label">Aksi Laporan Individual</label>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-export btn-export-dark" style="flex:1;" onclick="bukaPratinjauGambar('individual')">🖼️ PNG</button>
+          <button type="button" class="btn-export btn-export-green" style="flex:1;" onclick="exportExcelIndividual()">📊 Excel</button>
+        </div>
+      </div>
+    </div>
+    <div class="export-grid">
+      <button type="button" class="btn-export btn-export-dark" onclick="bukaPratinjauGambar('rekap')">🖼️ Cetak Rekap Gambar (PNG)</button>
+      <button type="button" class="btn-export btn-export-green" onclick="exportExcelRekap()">📊 Export Rekap Excel (.xlsx)</button>
     </div>
   </div>
 
@@ -259,10 +367,11 @@
           <th>DIVISI</th>
           <th class="center">FREKUENSI TELAT</th>
           <th class="right">TOTAL MENIT</th>
+          <th class="right">DENDA</th>
         </tr>
       </thead>
       <tbody id="rekapBody">
-        <tr><td colspan="4" style="text-align:center; color:#64748b;">Memuat data...</td></tr>
+        <tr><td colspan="5" style="text-align:center; color:#64748b;">Memuat data...</td></tr>
       </tbody>
     </table>
   </div>
@@ -281,9 +390,26 @@
 </div>
 
 <!-- MODAL FOTO BESAR -->
-<div id="modalFoto" class="modal hidden" onclick="this.classList.add('hidden')">
-  <img id="modalImg" src="" alt="Bukti Foto">
-  <button type="button">Tutup Foto</button>
+<div id="modalFoto" class="modal hidden" onclick="tutupModalFoto(event)">
+  <img id="modalImg" class="foto-besar" src="" alt="Bukti Foto">
+  <button type="button" onclick="document.getElementById('modalFoto').classList.add('hidden')" style="margin-top:12px; padding:10px 24px; background:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Tutup Foto</button>
+</div>
+
+<!-- MODAL PRATINJAU & UNDUH GAMBAR PNG -->
+<div id="modalCetakGambar" class="modal hidden" onclick="tutupModalGambar(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="panel-title" style="margin-bottom:8px;">
+      <span id="judulModalGambar">Pratinjau Gambar Laporan</span>
+      <button type="button" onclick="tutupModalGambar()" style="border:none;background:none;font-size:16px;cursor:pointer;">✕</button>
+    </div>
+    <div style="display:flex; justify-content:center; background:#f1f5f9; padding:10px; border-radius:10px;">
+      <div id="areaCetakGambar" class="printable-sheet"></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="btnUnduhPng" class="btn-primary btn-green" style="margin-top:0; flex:1;" onclick="unduhGambarPng()">⬇️ Unduh Gambar (.PNG)</button>
+      <button type="button" class="btn-primary btn-gray" style="margin-top:0; width:auto; padding:12px 16px;" onclick="tutupModalGambar()">Tutup</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -311,14 +437,10 @@
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const TARIF_DENDA = 1000; // Rp 1.000 / menit
-  const JAM_MASUK_SHIFT = {
-    'Shift 1': { jam: 7, menit: 0 },
-    'Shift 2': { jam: 15, menit: 0 },
-    'Shift 3': { jam: 23, menit: 0 }
-  };
+  const STORAGE_KARYAWAN_KEY = 'scooter_ops_master_karyawan_v2';
+  const STORAGE_SHIFT_KEY = 'scooter_ops_shift_jam_v2';
 
-  // Master Daftar 20 Karyawan & Divisi (Bisa disesuaikan namanya)
-  const MASTER_KARYAWAN = [
+  const DEFAULT_KARYAWAN = [
     { nama: 'FADLI', divisi: 'KITCHEN' },
     { nama: 'ZAN', divisi: 'BAR' },
     { nama: 'RISKI', divisi: 'KITCHEN' },
@@ -341,13 +463,94 @@
     { nama: 'KARYAWAN 20', divisi: 'KITCHEN' }
   ];
 
-  // Isi dropdown & datalist otomatis dari 20 karyawan
-  const selAbsen = document.getElementById('absenNama');
-  const dlAdmin = document.getElementById('listNamaAdmin');
-  MASTER_KARYAWAN.forEach(k => {
-    selAbsen.innerHTML += `<option value="${k.nama}">${k.nama} (${k.divisi})</option>`;
-    dlAdmin.innerHTML += `<option value="${k.nama}">`;
-  });
+  const DEFAULT_SHIFT_JAM = {
+    'Shift 1': '07:00',
+    'Shift 2': '15:00',
+    'Shift 3': '23:00'
+  };
+
+  function muatMasterKaryawan() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KARYAWAN_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return [...DEFAULT_KARYAWAN];
+  }
+
+  function simpanMasterKaryawan(list) {
+    localStorage.setItem(STORAGE_KARYAWAN_KEY, JSON.stringify(list));
+  }
+
+  function muatJamShift() {
+    try {
+      const raw = localStorage.getItem(STORAGE_SHIFT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          'Shift 1': parsed['Shift 1'] || '07:00',
+          'Shift 2': parsed['Shift 2'] || '15:00',
+          'Shift 3': parsed['Shift 3'] || '23:00'
+        };
+      }
+    } catch (e) {}
+    return { ...DEFAULT_SHIFT_JAM };
+  }
+
+  function simpanJamShiftStorage(obj) {
+    localStorage.setItem(STORAGE_SHIFT_KEY, JSON.stringify(obj));
+  }
+
+  let masterKaryawan = muatMasterKaryawan();
+  let jamShiftConfig = muatJamShift();
+  let namaFilePngSaatIni = 'laporan-scooter-ops.png';
+
+  function sinkronkanDropdownDanForm() {
+    const selAbsen = document.getElementById('absenNama');
+    const dlAdmin = document.getElementById('listNamaAdmin');
+    const selCetak = document.getElementById('pilihKaryawanCetak');
+
+    const prevAbsen = selAbsen.value;
+    const prevCetak = selCetak.value;
+
+    selAbsen.innerHTML = '<option value="">-- Pilih Nama Karyawan --</option>';
+    dlAdmin.innerHTML = '';
+    selCetak.innerHTML = '<option value="SEMUA_TAMPILAN">-- Pilih Karyawan (atau Semua Tampilan) --</option>';
+
+    masterKaryawan.forEach(k => {
+      selAbsen.innerHTML += `<option value="${k.nama}">${k.nama} (${k.divisi})</option>`;
+      dlAdmin.innerHTML += `<option value="${k.nama}">`;
+      selCetak.innerHTML += `<option value="${k.nama}">${k.nama} (${k.divisi})</option>`;
+    });
+
+    if (prevAbsen && masterKaryawan.some(k => k.nama === prevAbsen)) selAbsen.value = prevAbsen;
+    if (prevCetak && (prevCetak === 'SEMUA_TAMPILAN' || masterKaryawan.some(k => k.nama === prevCetak))) {
+      selCetak.value = prevCetak;
+    }
+
+    const selAbsenShift = document.getElementById('absenShift');
+    const selAdminShift = document.getElementById('shiftInput');
+    const prevShiftAbsen = selAbsenShift.value || 'Shift 1';
+    const prevShiftAdmin = selAdminShift.value || 'Shift 1';
+
+    selAbsenShift.innerHTML = '';
+    selAdminShift.innerHTML = '';
+    ['Shift 1', 'Shift 2', 'Shift 3'].forEach(sh => {
+      const jamStr = jamShiftConfig[sh] || '07:00';
+      selAbsenShift.innerHTML += `<option value="${sh}">${sh} (${jamStr})</option>`;
+      selAdminShift.innerHTML += `<option value="${sh}">${sh} (${jamStr})</option>`;
+    });
+    selAbsenShift.value = prevShiftAbsen;
+    selAdminShift.value = prevShiftAdmin;
+
+    document.getElementById('jamShift1').value = jamShiftConfig['Shift 1'] || '07:00';
+    document.getElementById('jamShift2').value = jamShiftConfig['Shift 2'] || '15:00';
+    document.getElementById('jamShift3').value = jamShiftConfig['Shift 3'] || '23:00';
+
+    renderDaftarKelolaKaryawan();
+  }
 
   // Set subjudul bulan & tahun berjalan
   const blnTahun = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
@@ -371,7 +574,152 @@
   }
 
   function formatRupiah(angka) {
-    return 'Rp ' + angka.toLocaleString('id-ID');
+    return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+  }
+
+  function gantiTabAdmin(tab) {
+    document.getElementById('tabRiwayat').classList.toggle('active', tab === 'riwayat');
+    document.getElementById('tabKaryawan').classList.toggle('active', tab === 'karyawan');
+    document.getElementById('tabShift').classList.toggle('active', tab === 'shift');
+
+    document.getElementById('adminSubRiwayat').classList.toggle('hidden', tab !== 'riwayat');
+    document.getElementById('adminSubKaryawan').classList.toggle('hidden', tab !== 'karyawan');
+    document.getElementById('adminSubShift').classList.toggle('hidden', tab !== 'shift');
+  }
+
+  function renderDaftarKelolaKaryawan() {
+    const el = document.getElementById('daftarKelolaKaryawan');
+    if (!el) return;
+    if (masterKaryawan.length === 0) {
+      el.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;padding:10px;">Belum ada karyawan terdaftar.</div>';
+      return;
+    }
+    el.innerHTML = masterKaryawan.map((k, idx) => `
+      <div class="emp-manage-item">
+        <div>
+          <strong>${k.nama}</strong>
+          <span style="margin-left:6px;font-size:10px;color:#64748b;font-weight:700;">${k.divisi}</span>
+        </div>
+        <button type="button" class="btn-sm-danger" onclick="hapusKaryawan(${idx})">Hapus</button>
+      </div>
+    `).join('');
+  }
+
+  async function muatKonfigurasiSupabase() {
+    try {
+      const [{ data: empRows, error: empErr }, { data: shiftRows, error: shiftErr }] = await Promise.all([
+        db.from('karyawan').select('nama, divisi, aktif').eq('aktif', true).order('id', { ascending: true }),
+        db.from('pengaturan_shift').select('shift_nama, jam_masuk')
+      ]);
+
+      if (!empErr && Array.isArray(empRows) && empRows.length > 0) {
+        masterKaryawan = empRows.map(r => ({
+          nama: String(r.nama || '').toUpperCase().trim(),
+          divisi: r.divisi || 'OPERATIONAL'
+        }));
+        simpanMasterKaryawan(masterKaryawan);
+      }
+
+      if (!shiftErr && Array.isArray(shiftRows) && shiftRows.length > 0) {
+        const updatedShift = { ...jamShiftConfig };
+        shiftRows.forEach(r => {
+          if (r.shift_nama && r.jam_masuk) {
+            updatedShift[r.shift_nama] = r.jam_masuk;
+          }
+        });
+        jamShiftConfig = updatedShift;
+        simpanJamShiftStorage(jamShiftConfig);
+      }
+
+      sinkronkanDropdownDanForm();
+      renderDashboard();
+    } catch (e) {
+      console.error('Gagal memuat konfigurasi Supabase:', e);
+    }
+  }
+
+  async function tambahKaryawan() {
+    if (!isAdmin) return alert('Hanya Admin yang dapat menambah karyawan!');
+    const namaInput = document.getElementById('namaKaryawanBaru');
+    const divisiInput = document.getElementById('divisiKaryawanBaru');
+    const nama = namaInput.value.trim().toUpperCase();
+    const divisi = divisiInput.value;
+
+    if (!nama) return alert('Masukkan nama karyawan terlebih dahulu!');
+    if (masterKaryawan.some(k => k.nama.toUpperCase() === nama)) {
+      return alert('Nama karyawan tersebut sudah ada di daftar!');
+    }
+
+    const { error } = await db
+      .from('karyawan')
+      .upsert([{ nama, divisi, aktif: true }], { onConflict: 'nama' });
+
+    if (error) {
+      return alert('Gagal menyimpan karyawan ke Supabase: ' + error.message);
+    }
+
+    masterKaryawan.push({ nama, divisi });
+    simpanMasterKaryawan(masterKaryawan);
+    namaInput.value = '';
+    sinkronkanDropdownDanForm();
+    renderDashboard();
+    alert(`Karyawan "${nama}" (${divisi}) berhasil ditambahkan & disinkronkan!`);
+  }
+
+  async function hapusKaryawan(index) {
+    if (!isAdmin) return alert('Hanya Admin yang dapat menghapus karyawan!');
+    const target = masterKaryawan[index];
+    if (!target) return;
+    if (!confirm(`Hapus karyawan "${target.nama}" dari daftar?`)) return;
+
+    const { error } = await db
+      .from('karyawan')
+      .delete()
+      .eq('nama', target.nama);
+
+    if (error) {
+      return alert('Gagal menghapus karyawan di Supabase: ' + error.message);
+    }
+
+    masterKaryawan.splice(index, 1);
+    simpanMasterKaryawan(masterKaryawan);
+    sinkronkanDropdownDanForm();
+    renderDashboard();
+  }
+
+  async function simpanPengaturanShift() {
+    if (!isAdmin) return alert('Hanya Admin yang dapat mengubah jam masuk 3 shift!');
+    const s1 = document.getElementById('jamShift1').value;
+    const s2 = document.getElementById('jamShift2').value;
+    const s3 = document.getElementById('jamShift3').value;
+
+    if (!s1 || !s2 || !s3) return alert('Lengkapi jam masuk Shift 1, Shift 2, dan Shift 3!');
+
+    const rowsShift = [
+      { shift_nama: 'Shift 1', jam_masuk: s1, updated_at: new Date().toISOString() },
+      { shift_nama: 'Shift 2', jam_masuk: s2, updated_at: new Date().toISOString() },
+      { shift_nama: 'Shift 3', jam_masuk: s3, updated_at: new Date().toISOString() }
+    ];
+
+    const { error } = await db
+      .from('pengaturan_shift')
+      .upsert(rowsShift, { onConflict: 'shift_nama' });
+
+    if (error) {
+      return alert('Gagal menyimpan jam 3 shift ke Supabase: ' + error.message);
+    }
+
+    jamShiftConfig = {
+      'Shift 1': s1,
+      'Shift 2': s2,
+      'Shift 3': s3
+    };
+    simpanJamShiftStorage(jamShiftConfig);
+    sinkronkanDropdownDanForm();
+    alert(`Jam masuk 3 shift diperbarui & disinkronkan:
+• Shift 1: ${s1}
+• Shift 2: ${s2}
+• Shift 3: ${s3}`);
   }
 
   // GPS Lokasi
@@ -460,11 +808,16 @@
   }
 
   function hitungMenitTelat(shift, waktuAbsen) {
-    const jadwal = JAM_MASUK_SHIFT[shift];
-    if (!jadwal) return 0;
+    const jamStr = jamShiftConfig[shift] || DEFAULT_SHIFT_JAM[shift] || '07:00';
+    const parts = jamStr.split(':').map(Number);
+    const jamTarget = Number.isFinite(parts[0]) ? parts[0] : 7;
+    const menitTarget = Number.isFinite(parts[1]) ? parts[1] : 0;
+
     const target = new Date(waktuAbsen);
-    target.setHours(jadwal.jam, jadwal.menit, 0, 0);
-    if (shift === 'Shift 3' && waktuAbsen.getHours() < 5) target.setDate(target.getDate() - 1);
+    target.setHours(jamTarget, menitTarget, 0, 0);
+    if (jamTarget >= 20 && waktuAbsen.getHours() < 5) {
+      target.setDate(target.getDate() - 1);
+    }
     const selisih = waktuAbsen - target;
     return selisih > 60000 ? Math.floor(selisih / 60000) : 0;
   }
@@ -517,7 +870,8 @@
   async function cekSesi() {
     const { data: { session } } = await db.auth.getSession();
     aturModeAdmin(!!session);
-    muatData();
+    await muatKonfigurasiSupabase();
+    await muatData();
     aktifkanRealtime();
   }
 
@@ -536,6 +890,7 @@
     const { error } = await db.auth.signInWithPassword({ email, password });
     if (error) return alert('Login gagal: ' + error.message);
     aturModeAdmin(true);
+    await muatKonfigurasiSupabase();
   }
 
   async function logoutAdmin() {
@@ -546,7 +901,14 @@
   function aktifkanRealtime() {
     db.channel('realtime-rekap')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'laporan_telat' }, () => muatData())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'karyawan' }, () => muatKonfigurasiSupabase())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'pengaturan_shift' }, () => muatKonfigurasiSupabase())
       .subscribe();
+  }
+
+  async function muatUlangSemua() {
+    await muatKonfigurasiSupabase();
+    await muatData();
   }
 
   async function muatData() {
@@ -557,13 +919,58 @@
       .order('id', { ascending: false });
 
     if (error) return console.error(error);
-    semuaData = data;
+    semuaData = data || [];
     renderDashboard();
   }
 
-  // Render Seluruh Dashboard (Statistik, Top 5, Tabel Rekap, & Log)
+  function hitungRekapKaryawan() {
+    const mapKaryawan = {};
+    masterKaryawan.forEach(k => {
+      mapKaryawan[k.nama.toUpperCase()] = {
+        nama: k.nama.toUpperCase(),
+        divisi: k.divisi,
+        frekuensi: 0,
+        totalMenit: 0,
+        totalDenda: 0
+      };
+    });
+
+    semuaData.forEach(item => {
+      const namaKey = (item.nama || '').toUpperCase().trim();
+      if (!namaKey) return;
+      if (!mapKaryawan[namaKey]) {
+        mapKaryawan[namaKey] = {
+          nama: namaKey,
+          divisi: 'OPERATIONAL',
+          frekuensi: 0,
+          totalMenit: 0,
+          totalDenda: 0
+        };
+      }
+      if ((item.menit_telat || 0) > 0) {
+        mapKaryawan[namaKey].frekuensi += 1;
+        mapKaryawan[namaKey].totalMenit += Number(item.menit_telat || 0);
+        mapKaryawan[namaKey].totalDenda += Number(item.menit_telat || 0) * TARIF_DENDA;
+      }
+    });
+
+    return Object.values(mapKaryawan);
+  }
+
+  function getFilteredRekap(listSemuaKaryawan) {
+    const kataCari = document.getElementById('cariInput').value.toLowerCase();
+    const divisiFilter = document.getElementById('filterDivisi').value;
+    const statusFilter = document.getElementById('filterStatus').value;
+
+    return listSemuaKaryawan.filter(k => {
+      const cocokNama = k.nama.toLowerCase().includes(kataCari);
+      const cocokDivisi = divisiFilter === 'SEMUA' || k.divisi === divisiFilter;
+      const cocokStatus = statusFilter === 'SEMUA' || k.frekuensi > 0;
+      return cocokNama && cocokDivisi && cocokStatus;
+    });
+  }
+
   function renderDashboard() {
-    // 1. Hitung Statistik Keseluruhan (Hanya yang telat > 0 menit)
     const dataTelat = semuaData.filter(d => (d.menit_telat || 0) > 0);
     const totalMenit = dataTelat.reduce((sum, d) => sum + (d.menit_telat || 0), 0);
     const totalDenda = totalMenit * TARIF_DENDA;
@@ -573,27 +980,8 @@
     document.getElementById('statMenit').textContent = `${totalMenit} Menit`;
     document.getElementById('statKejadian').textContent = `${totalKejadian} Kali`;
 
-    // 2. Agregasi Data per Karyawan dari Master 20 Orang
-    const mapKaryawan = {};
-    MASTER_KARYAWAN.forEach(k => {
-      mapKaryawan[k.nama] = { nama: k.nama, divisi: k.divisi, frekuensi: 0, totalMenit: 0, totalDenda: 0 };
-    });
+    const listSemuaKaryawan = hitungRekapKaryawan();
 
-    semuaData.forEach(item => {
-      const namaKey = (item.nama || '').toUpperCase().trim();
-      if (!mapKaryawan[namaKey]) {
-        mapKaryawan[namaKey] = { nama: namaKey, divisi: 'OPERATIONAL', frekuensi: 0, totalMenit: 0, totalDenda: 0 };
-      }
-      if ((item.menit_telat || 0) > 0) {
-        mapKaryawan[namaKey].frekuensi += 1;
-        mapKaryawan[namaKey].totalMenit += item.menit_telat;
-        mapKaryawan[namaKey].totalDenda += item.menit_telat * TARIF_DENDA;
-      }
-    });
-
-    const listSemuaKaryawan = Object.values(mapKaryawan);
-
-    // 3. Render Sorotan Top 5 Teratas
     const top5 = [...listSemuaKaryawan]
       .filter(k => k.totalDenda > 0)
       .sort((a, b) => b.totalDenda - a.totalDenda || b.totalMenit - a.totalMenit || b.frekuensi - a.frekuensi)
@@ -623,26 +1011,15 @@
       }).join('');
     }
 
-    // 4. Filter & Render Tabel Rekap Karyawan
-    const kataCari = document.getElementById('cariInput').value.toLowerCase();
-    const divisiFilter = document.getElementById('filterDivisi').value;
-    const statusFilter = document.getElementById('filterStatus').value;
-
-    const filteredRekap = listSemuaKaryawan.filter(k => {
-      const cocokNama = k.nama.toLowerCase().includes(kataCari);
-      const cocokDivisi = divisiFilter === 'SEMUA' || k.divisi === divisiFilter;
-      const cocokStatus = statusFilter === 'SEMUA' || k.frekuensi > 0;
-      return cocokNama && cocokDivisi && cocokStatus;
-    });
-
+    const filteredRekap = getFilteredRekap(listSemuaKaryawan);
     const rekapBody = document.getElementById('rekapBody');
     if (filteredRekap.length === 0) {
-      rekapBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b; padding:16px;">Tidak ada data yang cocok.</td></tr>`;
+      rekapBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:16px;">Tidak ada data yang cocok.</td></tr>`;
     } else {
       rekapBody.innerHTML = filteredRekap.map(k => {
         const divClass = k.divisi === 'BAR' ? 'div-bar' : (k.divisi === 'KITCHEN' ? 'div-kitchen' : 'div-ops');
-        const freqBadge = k.frekuensi > 0 
-          ? `<span class="badge-freq">${k.frekuensi}x</span>` 
+        const freqBadge = k.frekuensi > 0
+          ? `<span class="badge-freq">${k.frekuensi}x</span>`
           : `<span class="badge-ok">0x</span>`;
         return `
           <tr>
@@ -650,23 +1027,23 @@
             <td><span class="badge-div ${divClass}">${k.divisi}</span></td>
             <td class="center">${freqBadge}</td>
             <td class="right"><strong>${k.totalMenit}</strong> mnt</td>
+            <td class="right" style="font-weight:700; color:${k.totalDenda > 0 ? '#e11d48' : '#0f172a'};">${formatRupiah(k.totalDenda)}</td>
           </tr>
         `;
       }).join('');
     }
 
-    // 5. Render Riwayat Log Absen Kamera & GPS di Bagian Bawah
     document.getElementById('logCount').textContent = `${semuaData.length} log`;
     const logList = document.getElementById('logList');
     if (semuaData.length === 0) {
       logList.innerHTML = `<div style="font-size:12px; color:#64748b; text-align:center; padding:10px;">Belum ada riwayat absen.</div>`;
     } else {
       logList.innerHTML = semuaData.slice(0, 30).map(item => {
-        const fotoHtml = item.foto_url 
+        const fotoHtml = item.foto_url
           ? `<img src="${item.foto_url}" class="thumb-foto" onclick="bukaModalFoto('${item.foto_url}')" alt="Bukti">`
           : `<div class="thumb-foto" style="display:flex;align-items:center;justify-content:center;background:#f1f5f9;font-size:10px;color:#94a3b8;">No Foto</div>`;
         const mapLink = item.map_url ? ` • <a href="${item.map_url}" target="_blank" style="color:#2563eb;text-decoration:none;font-weight:600;">Lihat Map</a>` : '';
-        const telatTag = item.menit_telat > 0 
+        const telatTag = item.menit_telat > 0
           ? `<span style="color:#e11d48;font-weight:700;">Telat ${item.menit_telat} mnt (${formatRupiah(item.menit_telat * TARIF_DENDA)})</span>`
           : `<span style="color:#059669;font-weight:700;">Tepat Waktu</span>`;
         const adminBtns = isAdmin ? `
@@ -693,23 +1070,254 @@
     }
   }
 
+  function bukaPratinjauGambar(mode) {
+    const area = document.getElementById('areaCetakGambar');
+    const judulModal = document.getElementById('judulModalGambar');
+    const tglCetak = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+    if (mode === 'individual') {
+      const targetNama = document.getElementById('pilihKaryawanCetak').value;
+      if (!targetNama || targetNama === 'SEMUA_TAMPILAN') {
+        return alert('Pilih nama karyawan terlebih dahulu untuk laporan individual!');
+      }
+      const empInfo = masterKaryawan.find(k => k.nama.toUpperCase() === targetNama.toUpperCase()) || { nama: targetNama, divisi: 'OPERATIONAL' };
+      const riwayatEmp = semuaData.filter(d => (d.nama || '').toUpperCase().trim() === targetNama.toUpperCase());
+      const totalMenitEmp = riwayatEmp.reduce((s, r) => s + Number(r.menit_telat || 0), 0);
+      const totalDendaEmp = totalMenitEmp * TARIF_DENDA;
+      const freqTelatEmp = riwayatEmp.filter(r => Number(r.menit_telat || 0) > 0).length;
+
+      judulModal.textContent = `Laporan Individual — ${empInfo.nama}`;
+      namaFilePngSaatIni = `laporan-individual-${empInfo.nama.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+
+      const rowsHtml = riwayatEmp.length > 0
+        ? riwayatEmp.map(r => {
+            const mnt = Number(r.menit_telat || 0);
+            const dnd = mnt * TARIF_DENDA;
+            return `
+              <tr>
+                <td>${r.tanggal || '-'} ${r.jam_absen ? '(' + r.jam_absen + ')' : ''}</td>
+                <td>${r.shift || '-'}</td>
+                <td style="text-align:center;">${mnt} mnt</td>
+                <td style="text-align:right;">${formatRupiah(dnd)}</td>
+                <td>${r.keterangan || '-'}</td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:12px;">Belum ada catatan riwayat untuk karyawan ini.</td></tr>`;
+
+      area.innerHTML = `
+        <div class="print-header">
+          <h3 class="print-title">Laporan Keterlambatan Individual</h3>
+          <div class="print-meta">Nama: <strong>${empInfo.nama}</strong> • Divisi: <strong>${empInfo.divisi}</strong> • Dicetak: ${tglCetak}</div>
+        </div>
+        <div class="print-summary">
+          <div><strong>Frekuensi Telat:</strong> ${freqTelatEmp}x dari ${riwayatEmp.length} log</div>
+          <div><strong>Total Menit Telat:</strong> ${totalMenitEmp} Menit</div>
+          <div><strong>Total Potongan Denda:</strong> <span style="color:#e11d48;font-weight:800;">${formatRupiah(totalDendaEmp)}</span></div>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Shift</th>
+              <th style="text-align:center;">Telat</th>
+              <th style="text-align:right;">Denda</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    } else {
+      const rekapRows = getFilteredRekap(hitungRekapKaryawan());
+      const sumMenit = rekapRows.reduce((s, r) => s + r.totalMenit, 0);
+      const sumDenda = rekapRows.reduce((s, r) => s + r.totalDenda, 0);
+      const sumFreq = rekapRows.reduce((s, r) => s + r.frekuensi, 0);
+
+      judulModal.textContent = 'Pratinjau Rekap Gambar (PNG)';
+      namaFilePngSaatIni = `rekap-keterlambatan-${new Date().toISOString().slice(0, 10)}.png`;
+
+      const rowsHtml = rekapRows.length > 0
+        ? rekapRows.map(r => `
+            <tr>
+              <td><strong>${r.nama}</strong></td>
+              <td>${r.divisi}</td>
+              <td style="text-align:center;">${r.frekuensi}x</td>
+              <td style="text-align:right;">${r.totalMenit} mnt</td>
+              <td style="text-align:right;">${formatRupiah(r.totalDenda)}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:12px;">Tidak ada data rekap sesuai filter.</td></tr>`;
+
+      area.innerHTML = `
+        <div class="print-header">
+          <h3 class="print-title">Rekap Keterlambatan & Denda Karyawan</h3>
+          <div class="print-meta">Periode: ${blnTahun} • Dicetak: ${tglCetak}</div>
+        </div>
+        <div class="print-summary">
+          <div><strong>Jumlah Baris:</strong> ${rekapRows.length} karyawan • <strong>Total Kejadian Telat:</strong> ${sumFreq}x</div>
+          <div><strong>Total Menit Telat:</strong> ${sumMenit} Menit • <strong>Total Denda:</strong> <span style="color:#e11d48;font-weight:800;">${formatRupiah(sumDenda)}</span></div>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>Karyawan</th>
+              <th>Divisi</th>
+              <th style="text-align:center;">Freq</th>
+              <th style="text-align:right;">Menit</th>
+              <th style="text-align:right;">Denda</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    document.getElementById('modalCetakGambar').classList.remove('hidden');
+  }
+
+  function tutupModalGambar(event) {
+    if (event && event.target && event.target.id !== 'modalCetakGambar') return;
+    document.getElementById('modalCetakGambar').classList.add('hidden');
+  }
+
+  async function unduhGambarPng() {
+    if (typeof html2canvas !== 'function') {
+      return alert('Library gambar belum siap. Coba muat ulang halaman.');
+    }
+    const btn = document.getElementById('btnUnduhPng');
+    const targetEl = document.getElementById('areaCetakGambar');
+    btn.disabled = true;
+    btn.textContent = 'Memproses PNG...';
+
+    try {
+      const canvas = await html2canvas(targetEl, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true
+      });
+      const link = document.createElement('a');
+      link.download = namaFilePngSaatIni;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (err) {
+      alert('Gagal membuat gambar PNG: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '⬇️ Unduh Gambar (.PNG)';
+    }
+  }
+
+  function exportExcelIndividual() {
+    if (typeof XLSX === 'undefined') {
+      return alert('Library Excel belum siap. Coba muat ulang halaman.');
+    }
+    const targetNama = document.getElementById('pilihKaryawanCetak').value;
+    if (!targetNama || targetNama === 'SEMUA_TAMPILAN') {
+      return alert('Pilih nama karyawan terlebih dahulu untuk export Excel individual!');
+    }
+
+    const empInfo = masterKaryawan.find(k => k.nama.toUpperCase() === targetNama.toUpperCase()) || { nama: targetNama, divisi: 'OPERATIONAL' };
+    const riwayatEmp = semuaData.filter(d => (d.nama || '').toUpperCase().trim() === targetNama.toUpperCase());
+
+    const rows = riwayatEmp.map((r, i) => {
+      const mnt = Number(r.menit_telat || 0);
+      return {
+        'No': i + 1,
+        'Tanggal': r.tanggal || '',
+        'Jam Absen': r.jam_absen || '',
+        'Nama': empInfo.nama,
+        'Divisi': empInfo.divisi,
+        'Shift': r.shift || '',
+        'Menit Telat': mnt,
+        'Denda (Rp)': mnt * TARIF_DENDA,
+        'Keterangan': r.keterangan || '',
+        'Lokasi': r.lokasi_teks || ''
+      };
+    });
+
+    if (rows.length === 0) {
+      rows.push({
+        'No': 1,
+        'Tanggal': '-',
+        'Jam Absen': '-',
+        'Nama': empInfo.nama,
+        'Divisi': empInfo.divisi,
+        'Shift': '-',
+        'Menit Telat': 0,
+        'Denda (Rp)': 0,
+        'Keterangan': 'Belum ada riwayat',
+        'Lokasi': ''
+      });
+    }
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Laporan Individual');
+    XLSX.writeFile(wb, `laporan-individual-${empInfo.nama.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.xlsx`);
+  }
+
+  function exportExcelRekap() {
+    if (typeof XLSX === 'undefined') {
+      return alert('Library Excel belum siap. Coba muat ulang halaman.');
+    }
+    const rekapRows = getFilteredRekap(hitungRekapKaryawan());
+    const ringkasan = rekapRows.map((r, i) => ({
+      'No': i + 1,
+      'Karyawan': r.nama,
+      'Divisi': r.divisi,
+      'Frekuensi Telat': r.frekuensi,
+      'Total Menit Telat': r.totalMenit,
+      'Total Denda (Rp)': r.totalDenda
+    }));
+
+    const detailLog = semuaData.map((d, i) => {
+      const mnt = Number(d.menit_telat || 0);
+      return {
+        'No': i + 1,
+        'Tanggal': d.tanggal || '',
+        'Jam Absen': d.jam_absen || '',
+        'Karyawan': (d.nama || '').toUpperCase(),
+        'Shift': d.shift || '',
+        'Menit Telat': mnt,
+        'Denda (Rp)': mnt * TARIF_DENDA,
+        'Keterangan': d.keterangan || '',
+        'Lokasi': d.lokasi_teks || ''
+      };
+    });
+
+    const wb = XLSX.utils.book_new();
+    const wsRekap = XLSX.utils.json_to_sheet(ringkasan);
+    const wsDetail = XLSX.utils.json_to_sheet(detailLog);
+    XLSX.utils.book_append_sheet(wb, wsRekap, 'Rekap Karyawan');
+    XLSX.utils.book_append_sheet(wb, wsDetail, 'Detail Riwayat');
+    XLSX.writeFile(wb, `rekap-keterlambatan-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  }
+
   function bukaModalFoto(src) {
     document.getElementById('modalImg').src = src;
     document.getElementById('modalFoto').classList.remove('hidden');
   }
 
-  // Fungsi Admin (Tambah Manual / Edit / Hapus)
+  function tutupModalFoto(event) {
+    if (event && event.target && event.target.id !== 'modalFoto') return;
+    document.getElementById('modalFoto').classList.add('hidden');
+  }
+
   function siapkanEdit(id) {
+    if (!isAdmin) return alert('Login Admin diperlukan untuk mengedit data!');
     const item = semuaData.find(d => d.id === id);
     if (!item) return;
+    gantiTabAdmin('riwayat');
     document.getElementById('editId').value = item.id;
     document.getElementById('tglInput').value = item.tanggal;
     document.getElementById('shiftInput').value = item.shift;
     document.getElementById('namaInput').value = item.nama;
     document.getElementById('menitInput').value = item.menit_telat;
     document.getElementById('ketInput').value = item.keterangan || '';
-    document.getElementById('adminFormTitle').textContent = 'Edit Catatan (Mode Admin)';
+    document.getElementById('adminFormTitle').textContent = 'Edit Catatan Riwayat (Mode Admin)';
     document.getElementById('btnBatalEdit').classList.remove('hidden');
+    document.getElementById('adminPanel').classList.remove('hidden');
     document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -718,11 +1326,12 @@
     document.getElementById('namaInput').value = '';
     document.getElementById('menitInput').value = '';
     document.getElementById('ketInput').value = '';
-    document.getElementById('adminFormTitle').textContent = 'Input / Edit Data (Khusus Admin)';
+    document.getElementById('adminFormTitle').textContent = 'Input / Edit Catatan Riwayat';
     document.getElementById('btnBatalEdit').classList.add('hidden');
   }
 
   async function simpanAdmin() {
+    if (!isAdmin) return alert('Login Admin diperlukan!');
     const id = document.getElementById('editId').value;
     const payload = {
       tanggal: document.getElementById('tglInput').value,
@@ -746,13 +1355,16 @@
   }
 
   async function hapusData(id) {
-    if (!confirm('Hapus catatan ini?')) return;
+    if (!isAdmin) return alert('Login Admin diperlukan untuk menghapus riwayat!');
+    if (!confirm('Hapus catatan riwayat ini?')) return;
     const { error } = await db.from('laporan_telat').delete().eq('id', id);
     if (error) alert('Gagal menghapus: ' + error.message);
     else muatData();
   }
 
+  sinkronkanDropdownDanForm();
   ambilLokasi();
+  muatKonfigurasiSupabase();
   cekSesi();
 </script>
 </body>
