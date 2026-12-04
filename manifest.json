@@ -1,11 +1,11 @@
 {
-  "name": "Absensi Kamera & Laporan Telat 3 Shift",
-  "short_name": "Absen Kamera",
-  "description": "Aplikasi absensi kamera watermark tanggal, map GPS, dan laporan keterlambatan 3 shift",
+  "name": "Scooter Operations - Rekap Keterlambatan",
+  "short_name": "Scooter Ops",
+  "description": "Rekap Keterlambatan, Denda, dan Absensi Kamera 3 Shift",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f3f4f6",
-  "theme_color": "#1f2937",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
   "icons": [
     {
       "src": "icon.svg",
