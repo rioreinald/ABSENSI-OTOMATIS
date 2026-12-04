@@ -60,7 +60,7 @@
     .btn-gray { background: #64748b; margin-top: 6px; }
 
     /* Admin Sub-tabs */
-    .admin-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; background: #f1f5f9; padding: 4px; border-radius: 10px; }
+    .admin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; background: #f1f5f9; padding: 4px; border-radius: 10px; }
     .admin-tab-btn { border: none; background: transparent; padding: 8px 6px; border-radius: 8px; font-size: 11px; font-weight: 700; color: #475569; cursor: pointer; }
     .admin-tab-btn.active { background: #0f172a; color: #ffffff; }
 
@@ -211,7 +211,7 @@
     <button id="btnKirimAbsen" class="btn-primary btn-green" onclick="kirimAbsenKamera()" disabled>Simpan & Sinkronkan Absen</button>
   </div>
 
-  <!-- PANEL KEKUATAN ADMIN (RIWAYAT, KARYAWAN & 3 SHIFT) -->
+  <!-- PANEL KEKUATAN ADMIN (RIWAYAT, KARYAWAN, 3 SHIFT & CETAK/EXPORT) -->
   <div id="adminPanel" class="panel-card hidden">
     <div class="panel-title">
       <span>⚡ Kekuatan Admin</span>
@@ -219,9 +219,10 @@
     </div>
 
     <div class="admin-tabs">
-      <button type="button" id="tabRiwayat" class="admin-tab-btn active" onclick="gantiTabAdmin('riwayat')">Edit/Input Riwayat</button>
-      <button type="button" id="tabKaryawan" class="admin-tab-btn" onclick="gantiTabAdmin('karyawan')">Tambah/Hapus Staff</button>
-      <button type="button" id="tabShift" class="admin-tab-btn" onclick="gantiTabAdmin('shift')">Jam Masuk 3 Shift</button>
+      <button type="button" id="tabRiwayat" class="admin-tab-btn active" onclick="gantiTabAdmin('riwayat')">Riwayat</button>
+      <button type="button" id="tabKaryawan" class="admin-tab-btn" onclick="gantiTabAdmin('karyawan')">Staff</button>
+      <button type="button" id="tabShift" class="admin-tab-btn" onclick="gantiTabAdmin('shift')">3 Shift</button>
+      <button type="button" id="tabCetak" class="admin-tab-btn" onclick="gantiTabAdmin('cetak')">Cetak/Export</button>
     </div>
 
     <!-- SUB-PANEL 1: INPUT / EDIT RIWAYAT -->
@@ -279,6 +280,28 @@
       </div>
       <button type="button" class="btn-primary btn-green" onclick="simpanPengaturanShift()">Simpan Jam Masuk 3 Shift</button>
     </div>
+
+    <!-- SUB-PANEL 4: CETAK & EXPORT (KHUSUS ADMIN) -->
+    <div id="adminSubCetak" class="hidden">
+      <p class="section-note">Cetak laporan individual maupun rekap ke gambar PNG atau file Excel (.xlsx). Hanya tersedia di menu Admin.</p>
+      <div class="form-grid">
+        <div>
+          <label class="mini-label">Pilih Karyawan (Laporan Individual)</label>
+          <select id="pilihKaryawanCetak"></select>
+        </div>
+        <div>
+          <label class="mini-label">Aksi Laporan Individual</label>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-export btn-export-dark" style="flex:1;" onclick="bukaPratinjauGambar('individual')">🖼️ PNG</button>
+            <button type="button" class="btn-export btn-export-green" style="flex:1;" onclick="exportExcelIndividual()">📊 Excel</button>
+          </div>
+        </div>
+      </div>
+      <div class="export-grid">
+        <button type="button" class="btn-export btn-export-dark" onclick="bukaPratinjauGambar('rekap')">🖼️ Cetak Rekap Gambar (PNG)</button>
+        <button type="button" class="btn-export btn-export-green" onclick="exportExcelRekap()">📊 Export Rekap Excel (.xlsx)</button>
+      </div>
+    </div>
   </div>
 
   <!-- 4 KARTU RINGKASAN UTAMA -->
@@ -296,7 +319,7 @@
       <p class="stat-val val-dark" id="statKejadian">0 Kali</p>
     </div>
     <div class="stat-card">
-      <div class="stat-label">Tarif Denda</div>
+      <div class="stat-label">Tarif Denda Telat</div>
       <p class="stat-val val-blue">Rp 1.000/mnt</p>
     </div>
   </div>
@@ -330,31 +353,6 @@
         <option value="PERNAH">Pernah Telat</option>
         <option value="SEMUA">Semua Karyawan</option>
       </select>
-    </div>
-  </div>
-
-  <!-- PANEL CETAK TABEL LAPORAN (INDIVIDUAL & REKAP -> GAMBAR PNG & EXCEL) -->
-  <div class="panel-card">
-    <div class="panel-title">
-      <span>🖨️ Cetak Laporan Individual & Rekap</span>
-      <span style="font-size:11px; color:#64748b;">PNG & Excel (.xlsx)</span>
-    </div>
-    <div class="form-grid">
-      <div>
-        <label class="mini-label">Pilih Karyawan (Laporan Individual)</label>
-        <select id="pilihKaryawanCetak"></select>
-      </div>
-      <div>
-        <label class="mini-label">Aksi Laporan Individual</label>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn-export btn-export-dark" style="flex:1;" onclick="bukaPratinjauGambar('individual')">🖼️ PNG</button>
-          <button type="button" class="btn-export btn-export-green" style="flex:1;" onclick="exportExcelIndividual()">📊 Excel</button>
-        </div>
-      </div>
-    </div>
-    <div class="export-grid">
-      <button type="button" class="btn-export btn-export-dark" onclick="bukaPratinjauGambar('rekap')">🖼️ Cetak Rekap Gambar (PNG)</button>
-      <button type="button" class="btn-export btn-export-green" onclick="exportExcelRekap()">📊 Export Rekap Excel (.xlsx)</button>
     </div>
   </div>
 
@@ -395,7 +393,7 @@
   <button type="button" onclick="document.getElementById('modalFoto').classList.add('hidden')" style="margin-top:12px; padding:10px 24px; background:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Tutup Foto</button>
 </div>
 
-<!-- MODAL PRATINJAU & UNDUH GAMBAR PNG -->
+<!-- MODAL PRATINJAU & UNDUH GAMBAR PNG (KHUSUS ADMIN) -->
 <div id="modalCetakGambar" class="modal hidden" onclick="tutupModalGambar(event)">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="panel-title" style="margin-bottom:8px;">
@@ -578,13 +576,16 @@
   }
 
   function gantiTabAdmin(tab) {
+    if (!isAdmin) return alert('Hanya Admin yang dapat mengakses menu Admin!');
     document.getElementById('tabRiwayat').classList.toggle('active', tab === 'riwayat');
     document.getElementById('tabKaryawan').classList.toggle('active', tab === 'karyawan');
     document.getElementById('tabShift').classList.toggle('active', tab === 'shift');
+    document.getElementById('tabCetak').classList.toggle('active', tab === 'cetak');
 
     document.getElementById('adminSubRiwayat').classList.toggle('hidden', tab !== 'riwayat');
     document.getElementById('adminSubKaryawan').classList.toggle('hidden', tab !== 'karyawan');
     document.getElementById('adminSubShift').classList.toggle('hidden', tab !== 'shift');
+    document.getElementById('adminSubCetak').classList.toggle('hidden', tab !== 'cetak');
   }
 
   function renderDaftarKelolaKaryawan() {
@@ -881,6 +882,10 @@
     document.getElementById('btnLogout').classList.toggle('hidden', !status);
     document.getElementById('btnBukaLogin').classList.toggle('hidden', status);
     document.getElementById('loginBox').classList.add('hidden');
+    if (!status) {
+      document.getElementById('modalCetakGambar').classList.add('hidden');
+      gantiTabAdmin('riwayat');
+    }
     renderDashboard();
   }
 
@@ -1071,6 +1076,7 @@
   }
 
   function bukaPratinjauGambar(mode) {
+    if (!isAdmin) return alert('Fitur cetak & export hanya tersedia di menu Admin!');
     const area = document.getElementById('areaCetakGambar');
     const judulModal = document.getElementById('judulModalGambar');
     const tglCetak = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1182,6 +1188,7 @@
   }
 
   async function unduhGambarPng() {
+    if (!isAdmin) return alert('Fitur cetak & export hanya tersedia di menu Admin!');
     if (typeof html2canvas !== 'function') {
       return alert('Library gambar belum siap. Coba muat ulang halaman.');
     }
@@ -1209,6 +1216,7 @@
   }
 
   function exportExcelIndividual() {
+    if (!isAdmin) return alert('Fitur cetak & export hanya tersedia di menu Admin!');
     if (typeof XLSX === 'undefined') {
       return alert('Library Excel belum siap. Coba muat ulang halaman.');
     }
@@ -1258,6 +1266,7 @@
   }
 
   function exportExcelRekap() {
+    if (!isAdmin) return alert('Fitur cetak & export hanya tersedia di menu Admin!');
     if (typeof XLSX === 'undefined') {
       return alert('Library Excel belum siap. Coba muat ulang halaman.');
     }
