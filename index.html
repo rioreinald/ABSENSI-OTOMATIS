@@ -916,7 +916,7 @@
       ctx.fillText(`Map: maps.google.com/?q=${koordinatGPS.lat},${koordinatGPS.lng}`, 12, canvas.height - 8);
     }
 
-    hasilFotoBase64 = canvas.toDataURL('image/jpeg', 0.65);
+    hasilFotoBase64 = canvas.toDataURL('image/jpeg', 0.30);
     preview.src = hasilFotoBase64;
     preview.classList.remove('hidden');
     video.classList.add('hidden');
@@ -1384,7 +1384,7 @@
   }
 
   function exportExcelRekap() {
-    if (!isAdmin) return alert('Fitur cetak & export hanya tersedia di menu Admin!');
+    if (!isAdmin) return alert('Fitur cetak & export me hanya tersedia di menu Admin!');
     if (typeof XLSX === 'undefined') {
       return alert('Library Excel belum siap. Coba muat ulang halaman.');
     }
