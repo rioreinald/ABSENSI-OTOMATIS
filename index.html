@@ -160,7 +160,7 @@
 <div class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-icon">S</div>
+      <div class="brand-icon" style="background:transparent;padding:0;overflow:hidden;"><img src="icon.svg" alt="Scooter Ops" style="width:34px;height:34px;display:block;border-radius:8px;"></div>
       <div>
         <h1 class="brand-title">Scooter Operations</h1>
         <p class="brand-sub" id="subPeriode">Rekap Keterlambatan & Denda • 3 Shift</p>
@@ -916,7 +916,7 @@
       ctx.fillText(`Map: maps.google.com/?q=${koordinatGPS.lat},${koordinatGPS.lng}`, 12, canvas.height - 8);
     }
 
-    hasilFotoBase64 = canvas.toDataURL('image/jpeg', 0.30);
+    hasilFotoBase64 = canvas.toDataURL('image/jpeg', 0.3); // Kompresi 70% (kualitas 30%)
     preview.src = hasilFotoBase64;
     preview.classList.remove('hidden');
     video.classList.add('hidden');
@@ -1384,7 +1384,7 @@
   }
 
   function exportExcelRekap() {
-    if (!isAdmin) return alert('Fitur cetak & export me hanya tersedia di menu Admin!');
+    if (!isAdmin) return alert('Fitur cetak & export hanya tersedia di menu Admin!');
     if (typeof XLSX === 'undefined') {
       return alert('Library Excel belum siap. Coba muat ulang halaman.');
     }
