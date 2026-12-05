@@ -27,7 +27,6 @@
     .btn-top:hover { background: #334155; }
     .btn-top-amber { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
     .btn-top-red { background: #dc2626; color: white; border-color: #dc2626; }
-    .btn-top-emerald { background: #059669; color: white; border-color: #059669; }
 
     .container { max-width: 640px; margin: 16px auto 0; padding: 0 14px; }
     .hidden { display: none !important; }
@@ -61,6 +60,10 @@
     .btn-danger { background: #dc2626; margin-top: 8px; }
     .btn-danger:hover { background: #b91c1c; }
     .reset-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #cbd5e1; }
+
+    /* Auto Calculation Preview Box */
+    .calc-preview-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; margin: 8px 0; display: flex; justify-content: space-between; align-items: center; }
+    .calc-badge { font-size: 13px; font-weight: 800; color: #e11d48; }
 
     /* Admin Sub-tabs */
     .admin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; background: #f1f5f9; padding: 4px; border-radius: 10px; }
@@ -228,20 +231,57 @@
       <button type="button" id="tabCetak" class="admin-tab-btn" onclick="gantiTabAdmin('cetak')">Cetak/Export</button>
     </div>
 
-    <!-- SUB-PANEL 1: INPUT / EDIT RIWAYAT -->
+    <!-- SUB-PANEL 1: INPUT / EDIT RIWAYAT (PRAKTIS & AUTOMATIS) -->
     <div id="adminSubRiwayat">
       <div class="panel-title" style="font-size:13px; margin-bottom:8px;"><span id="adminFormTitle">Input / Edit Catatan Riwayat</span></div>
       <input type="hidden" id="editId">
+      
       <div class="form-grid">
-        <input type="date" id="tglInput">
-        <select id="shiftInput"></select>
+        <div>
+          <label class="mini-label">Tanggal Absen</label>
+          <input type="date" id="tglInput" onchange="hitungOtomatisAdmin()">
+        </div>
+        <div>
+          <label class="mini-label">Shift Kerja</label>
+          <select id="shiftInput" onchange="hitungOtomatisAdmin()"></select>
+        </div>
       </div>
+
       <div class="form-grid">
-        <input type="text" id="namaInput" list="listNamaAdmin" placeholder="Nama Karyawan">
-        <datalist id="listNamaAdmin"></datalist>
-        <input type="number" id="menitInput" placeholder="Menit Telat" min="0">
+        <div>
+          <label class="mini-label">Nama Karyawan</label>
+          <select id="namaInputSelect">
+            <option value="">-- Pilih Karyawan --</option>
+          </select>
+        </div>
+        <div>
+          <label class="mini-label">Jam Kedatangan (HH:MM)</label>
+          <input type="time" id="jamDatangInput" onchange="hitungOtomatisAdmin()">
+        </div>
       </div>
-      <input type="text" id="ketInput" placeholder="Keterangan / Alasan">
+
+      <!-- RINGKASAN HITUNGAN OTOMATIS -->
+      <div class="calc-preview-box">
+        <div>
+          <span style="font-size:11px; color:#64748b; font-weight:600; display:block;">Hasil Perhitungan Otomatis:</span>
+          <span id="labelDetailShift" style="font-size:12px; font-weight:700; color:#0f172a;">Target Masuk: --:--</span>
+        </div>
+        <div style="text-align:right;">
+          <div class="calc-badge" id="previewTelatBadge">0 Menit Telat</div>
+          <div style="font-size:10px; color:#64748b;" id="previewDendaBadge">Denda: Rp 0</div>
+        </div>
+      </div>
+
+      <!-- OPSI OVERRIDE MANUAL (JIKA PERLU) -->
+      <div style="margin-bottom:8px;">
+        <label class="mini-label" style="color:#64748b; font-weight:normal;">
+          <input type="checkbox" id="chkManualMenit" onchange="toggleManualMenit()"> Override menit telat secara manual
+        </label>
+        <input type="number" id="menitInput" placeholder="Masukkan Menit Telat Manual" min="0" class="hidden" style="margin-top:4px;" oninput="hitungOtomatisAdmin()">
+      </div>
+
+      <input type="text" id="ketInput" placeholder="Keterangan / Alasan (misal: Ban Bocor, Izin)">
+      
       <button class="btn-primary btn-green" onclick="simpanAdmin()">Simpan Riwayat</button>
       <button id="btnBatalEdit" class="btn-primary btn-gray hidden" onclick="resetFormAdmin()">Batal Edit</button>
 
@@ -519,23 +559,25 @@
 
   function sinkronkanDropdownDanForm() {
     const selAbsen = document.getElementById('absenNama');
-    const dlAdmin = document.getElementById('listNamaAdmin');
+    const selAdminNama = document.getElementById('namaInputSelect');
     const selCetak = document.getElementById('pilihKaryawanCetak');
 
     const prevAbsen = selAbsen.value;
+    const prevAdminNama = selAdminNama.value;
     const prevCetak = selCetak.value;
 
     selAbsen.innerHTML = '<option value="">-- Pilih Nama Karyawan --</option>';
-    dlAdmin.innerHTML = '';
+    selAdminNama.innerHTML = '<option value="">-- Pilih Karyawan --</option>';
     selCetak.innerHTML = '<option value="SEMUA_TAMPILAN">-- Pilih Karyawan (atau Semua Tampilan) --</option>';
 
     masterKaryawan.forEach(k => {
       selAbsen.innerHTML += `<option value="${k.nama}">${k.nama} (${k.divisi})</option>`;
-      dlAdmin.innerHTML += `<option value="${k.nama}">`;
+      selAdminNama.innerHTML += `<option value="${k.nama}">${k.nama} (${k.divisi})</option>`;
       selCetak.innerHTML += `<option value="${k.nama}">${k.nama} (${k.divisi})</option>`;
     });
 
     if (prevAbsen && masterKaryawan.some(k => k.nama === prevAbsen)) selAbsen.value = prevAbsen;
+    if (prevAdminNama && masterKaryawan.some(k => k.nama === prevAdminNama)) selAdminNama.value = prevAdminNama;
     if (prevCetak && (prevCetak === 'SEMUA_TAMPILAN' || masterKaryawan.some(k => k.nama === prevCetak))) {
       selCetak.value = prevCetak;
     }
@@ -560,6 +602,7 @@
     document.getElementById('jamShift3').value = jamShiftConfig['Shift 3'] || '23:00';
 
     renderDaftarKelolaKaryawan();
+    hitungOtomatisAdmin();
   }
 
   // Set subjudul bulan & tahun berjalan
@@ -567,6 +610,12 @@
   document.getElementById('subPeriode').textContent = `Rekap Keterlambatan & Denda • ${blnTahun}`;
   const skrgInit = new Date();
   document.getElementById('tglInput').valueAsDate = skrgInit;
+  
+  // Set default jam kedatangan admin sesuai jam saat ini (HH:MM)
+  const jamSkrg = String(skrgInit.getHours()).padStart(2, '0');
+  const menitSkrg = String(skrgInit.getMinutes()).padStart(2, '0');
+  document.getElementById('jamDatangInput').value = `${jamSkrg}:${menitSkrg}`;
+
   const bulanResetEl = document.getElementById('bulanResetRiwayat');
   if (bulanResetEl) {
     bulanResetEl.value = `${skrgInit.getFullYear()}-${String(skrgInit.getMonth() + 1).padStart(2, '0')}`;
@@ -603,6 +652,58 @@
     document.getElementById('adminSubKaryawan').classList.toggle('hidden', tab !== 'karyawan');
     document.getElementById('adminSubShift').classList.toggle('hidden', tab !== 'shift');
     document.getElementById('adminSubCetak').classList.toggle('hidden', tab !== 'cetak');
+  }
+
+  function toggleManualMenit() {
+    const chk = document.getElementById('chkManualMenit').checked;
+    const inp = document.getElementById('menitInput');
+    if (chk) {
+      inp.classList.remove('hidden');
+    } else {
+      inp.classList.add('hidden');
+    }
+    hitungOtomatisAdmin();
+  }
+
+  function hitungOtomatisAdmin() {
+    const isManual = document.getElementById('chkManualMenit').checked;
+    const shift = document.getElementById('shiftInput').value || 'Shift 1';
+    const tgl = document.getElementById('tglInput').value;
+    const jamDatang = document.getElementById('jamDatangInput').value;
+    
+    const targetJamStr = jamShiftConfig[shift] || DEFAULT_SHIFT_JAM[shift] || '07:00';
+    document.getElementById('labelDetailShift').textContent = `Target Masuk (${shift}): ${targetJamStr}`;
+
+    let mntTelat = 0;
+
+    if (isManual) {
+      mntTelat = parseInt(document.getElementById('menitInput').value) || 0;
+    } else if (tgl && jamDatang) {
+      const [tThn, tBln, tTgl] = tgl.split('-').map(Number);
+      const [jDatang, mDatang] = jamDatang.split(':').map(Number);
+      const [jTarget, mTarget] = targetJamStr.split(':').map(Number);
+
+      const dDatang = new Date(tThn, tBln - 1, tTgl, jDatang, mDatang, 0);
+      const dTarget = new Date(tThn, tBln - 1, tTgl, jTarget, mTarget, 0);
+
+      // Handle Shift Malam (misal jam 23:00 tapi datang jam 00:15 besoknya)
+      if (jTarget >= 20 && jDatang < 5) {
+        dTarget.setDate(dTarget.getDate() - 1);
+      }
+
+      const diffMs = dDatang - dTarget;
+      if (diffMs > 60000) {
+        mntTelat = Math.floor(diffMs / 60000);
+      } else {
+        mntTelat = 0;
+      }
+    }
+
+    const denda = mntTelat * TARIF_DENDA;
+    document.getElementById('previewTelatBadge').textContent = `${mntTelat} Menit Telat`;
+    document.getElementById('previewDendaBadge').textContent = `Denda: ${formatRupiah(denda)}`;
+
+    return mntTelat;
   }
 
   function renderDaftarKelolaKaryawan() {
@@ -1338,36 +1439,60 @@
     document.getElementById('editId').value = item.id;
     document.getElementById('tglInput').value = item.tanggal;
     document.getElementById('shiftInput').value = item.shift;
-    document.getElementById('namaInput').value = item.nama;
-    document.getElementById('menitInput').value = item.menit_telat;
+    document.getElementById('namaInputSelect').value = item.nama;
+    document.getElementById('jamDatangInput').value = item.jam_absen || '07:00';
     document.getElementById('ketInput').value = item.keterangan || '';
+    
+    // Set manual menit jika memang ada nilai tersimpan
+    document.getElementById('chkManualMenit').checked = true;
+    toggleManualMenit();
+    document.getElementById('menitInput').value = item.menit_telat;
+
     document.getElementById('adminFormTitle').textContent = 'Edit Catatan Riwayat (Mode Admin)';
     document.getElementById('btnBatalEdit').classList.remove('hidden');
     document.getElementById('adminPanel').classList.remove('hidden');
     document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+    hitungOtomatisAdmin();
   }
 
   function resetFormAdmin() {
     document.getElementById('editId').value = '';
-    document.getElementById('namaInput').value = '';
+    document.getElementById('namaInputSelect').value = '';
+    
+    const skrg = new Date();
+    document.getElementById('tglInput').valueAsDate = skrg;
+    document.getElementById('jamDatangInput').value = `${String(skrg.getHours()).padStart(2, '0')}:${String(skrg.getMinutes()).padStart(2, '0')}`;
+    
+    document.getElementById('chkManualMenit').checked = false;
+    toggleManualMenit();
     document.getElementById('menitInput').value = '';
     document.getElementById('ketInput').value = '';
     document.getElementById('adminFormTitle').textContent = 'Input / Edit Catatan Riwayat';
     document.getElementById('btnBatalEdit').classList.add('hidden');
+    hitungOtomatisAdmin();
   }
 
   async function simpanAdmin() {
     if (!isAdmin) return alert('Login Admin diperlukan!');
     const id = document.getElementById('editId').value;
+    const namaSel = document.getElementById('namaInputSelect').value;
+    const shift = document.getElementById('shiftInput').value;
+    const tgl = document.getElementById('tglInput').value;
+    const jamDatang = document.getElementById('jamDatangInput').value;
+    const mntTelat = hitungOtomatisAdmin();
+
+    if (!namaSel) return alert('Pilih nama karyawan terlebih dahulu!');
+    if (!tgl) return alert('Pilih tanggal absen terlebih dahulu!');
+
     const payload = {
-      tanggal: document.getElementById('tglInput').value,
-      shift: document.getElementById('shiftInput').value,
-      nama: document.getElementById('namaInput').value.trim().toUpperCase(),
-      menit_telat: parseInt(document.getElementById('menitInput').value) || 0,
-      keterangan: document.getElementById('ketInput').value.trim()
+      tanggal: tgl,
+      jam_absen: jamDatang,
+      shift: shift,
+      nama: namaSel.trim().toUpperCase(),
+      menit_telat: mntTelat,
+      keterangan: document.getElementById('ketInput').value.trim() || (mntTelat > 0 ? 'Terlambat (Manual Input)' : 'Tepat Waktu')
     };
 
-    if (!payload.nama) return alert('Nama wajib diisi!');
     let error;
     if (id) {
       ({ error } = await db.from('laporan_telat').update(payload).eq('id', id));
@@ -1378,6 +1503,7 @@
     if (error) return alert('Gagal menyimpan (Pastikan login Admin): ' + error.message);
     resetFormAdmin();
     muatData();
+    alert('Catatan riwayat berhasil disimpan!');
   }
 
   async function resetRiwayatBulanan() {
@@ -1399,9 +1525,14 @@
 
     const labelBulan = new Date(thnStr, blnStr - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
     const konfirmasi1 = confirm(
-      `RESET BULANAN RIWAYAT ABSEN (${labelBulan})\n\n` +
-      `Akan menghapus ${targetLogs.length} catatan riwayat absen pada periode ${awalBulan} s/d ${akhirBulan}.\n` +
-      `Data karyawan dan pengaturan 3 shift TIDAK akan dihapus.\n\nLanjutkan?`
+      `RESET BULANAN RIWAYAT ABSEN (${labelBulan})
+
+` +
+      `Akan menghapus ${targetLogs.length} catatan riwayat absen pada periode ${awalBulan} s/d ${akhirBulan}.
+` +
+      `Data karyawan dan pengaturan 3 shift TIDAK akan dihapus.
+
+Lanjutkan?`
     );
     if (!konfirmasi1) return;
 
